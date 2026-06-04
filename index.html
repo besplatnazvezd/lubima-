@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: white;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+        }
+
+        /* Анимация сердечек на фоне */
+        .heart-bg {
+            position: fixed;
+            top: -10%;
+            font-size: 20px;
+            color: pink;
+            user-select: none;
+            z-index: -1;
+            animation: flow 10s linear infinite;
+        }
+
+        @keyframes flow {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        #main-container {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 30px;
+            border-radius: 20px;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        #yes-btn {
+            background-color: #ff4d6d;
+            color: white;
+        }
+
+        #yes-btn:hover {
+            background-color: #ff758f;
+            transform: scale(1.1);
+        }
+
+        #no-btn {
+            background-color: #ced4da;
+            color: #495057;
+        }
+
+        /* Стили для ответа "ДА" */
+        .hidden {
+            display: none;
+        }
+
+        .yes-content h2 {
+            color: #c9184a;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        /* Красивая блестящая рамка */
+        .image-frame {
+            position: relative;
+            display: inline-block;
+            padding: 15px;
+            background: linear-gradient(45deg, #ffb3c1, #ff4d6d, #fff0f3, #ff4d6d);
+            background-size: 400% 400%;
+            animation: gradient-animation 3s ease infinite;
+                      border-radius: 20px;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.5);
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .image-frame img {
+            display: block;
+            max-width: 300px;
+            border-radius: 10px;
+        }
+
+        .decorations {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .decorations::before, .decorations::after {
+            content: '❤️ 💋';
+            position: absolute;
+            font-size: 1.5rem;
+        }
+
+        .decorations::before { top: -20px; left: -20px; }
+        .decorations::after { bottom: -20px; right: -20px; }
+
+        /* Стили для ответа "НЕТ" */
+        .no-content h2 {
+            color: #333;
+        }
+
+        .red-mark {
+            color: red;
+            font-weight: bold;
+            font-size: 2.5rem;
+        }
+
+        .retry-btn {
+            margin-top: 20px;
+            background-color: #ff4d6d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Контейнер для плавающих сердечек -->
+    <div id="hearts-container"></div>
+
+    <div id="main-container">
+        <!-- Первый экран: Вопрос -->
+        <div id="question-screen">
+            <h1>ты меня любишь?</h1>
+            <div class="buttons">
+                <button id="yes-btn" onclick="showYes()">Да</button>
+                <button id="no-btn" onclick="showNo()">Нет</button>
+            </div>
+        </div>
+
+        <!-- Экран "Да" -->
+        <div id="yes-screen" class="hidden yes-content">
+            <div class="image-frame">
+                <div class="decorations"></div>
+                <!-- ВСТАВЬ ССЫЛКУ НА ФОТО НИЖЕ -->
+                <img src="https://i.ibb.co/N2cbzkfw/IMG-20260604-192745-441.jpg" alt="Любимая">
+            </div>
+            <h2>ооо, как это мило и я тебя сильно люблю❤️💋</h2>
+        </div>
+
+        <!-- Экран "Нет" -->
+        <div id="no-screen" class="hidden no-content">
+            <h2>что значит нет<span class="red-mark">???</span></h2>
+            <p>давай меняй решение</p>
+            <button class="retry-btn" onclick="goBack()">Вернуться и нажать ДА</button>
+        </div>
+    </div>
+
+    <script>
+        // Создание плавающих сердечек
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 5 + 's';
+            heart.style.opacity = Math.random();
+            heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+            
+            document.getElementById('hearts-container').appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 10000);
+        }
+
+        setInterval(createHeart, 300);
+
+        // Переключение экранов
+        function showYes() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('no-screen').classList.add('hidden');
+            document.getElementById('yes-screen').classList.remove('hidden');
+        }
+
+        function showNo() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('no-screen').classList.remove('hidden');
+        }
+
+        function goBack() {
+            document.getElementById('no-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
